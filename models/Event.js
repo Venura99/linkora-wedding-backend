@@ -5,6 +5,12 @@ const EventSchema = new mongoose.Schema({
 
   template: { type: String, default: "classic" },
 
+  // "managed" = couple creates guest + link per invitee (default)
+  // "self"    = guest types their own name & headcount when RSVPing
+  // "manual"  = couple creates guest AND sets attendance themselves in the
+  //             dashboard — no link, no guest-facing RSVP form at all
+  rsvpMode: { type: String, enum: ["managed", "self", "manual"], default: "managed" },
+
   groom: String,
   bride: String,
   date: String,

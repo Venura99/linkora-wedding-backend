@@ -23,6 +23,28 @@ router.post("/", async (req, res) => {
   }
 });
 
+// SELF-ENTRY RSVP (event.rsvpMode === "self" — guest types their own name & headcount)
+router.post("/self", async (req, res) => {
+  try {
+    const { eventId, name, guestCount, attending, wish } = req.body;
+
+    const guest = new Guest({
+      eventId,
+      name,
+      guestCount: guestCount ? Number(guestCount) : 1,
+      token: crypto.randomBytes(8).toString("hex"),
+      attending,
+      wish: wish || "",
+      respondedAt: new Date()
+    });
+
+    await guest.save();
+    res.json(guest);
+  } catch (err) {
+    res.status(500).send(err.message);
+  }
+});
+
 // LIST GUESTS FOR AN EVENT (dashboard)
 router.get("/event/:eventId", async (req, res) => {
   try {
@@ -66,14 +88,23 @@ router.patch("/token/:token", async (req, res) => {
   }
 });
 
-// UPDATE GUEST INFO (couple edits name/count)
+// UPDATE GUEST (couple edits name/count, and/or sets attendance manually)
 router.put("/:id", async (req, res) => {
   try {
-    const { name, guestCount } = req.body;
+    const { name, guestCount, attending, wish } = req.body;
+
+    const update = {};
+    if (name !== undefined) update.name = name;
+    if (guestCount !== undefined) update.guestCount = guestCount;
+    if (attending !== undefined) {
+      update.attending = attending;
+      update.respondedAt = new Date();
+    }
+    if (wish !== undefined) update.wish = wish;
 
     const guest = await Guest.findByIdAndUpdate(
       req.params.id,
-      { $set: { name, guestCount } },
+      { $set: update },
       { new: true }
     );
 

@@ -16,6 +16,7 @@ exports.updateEvent = async (req, res) => {
       date: req.body.date,
       location: req.body.location,
       template: req.body.template,
+      rsvpMode: req.body.rsvpMode,
       gallery: req.body.gallery || [],
       story: req.body.story || [],
       schedule: req.body.schedule || []
